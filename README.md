@@ -95,6 +95,14 @@ GET /?url=https://example.com/playlist.m3u8&origin=https://example.com
 
 The server will automatically load environment settings from the included `.env` file. No additional setup is required.
 
+### To change the proxy server port
+
+Edit `PROXY_PORT` in the `.env` file:
+
+```env
+PROXY_PORT=7777
+```
+
 ### To change CORS behavior:
 
 Edit `ENABLE_CORS` in the `.env` file:
@@ -111,14 +119,9 @@ ENABLE_CORS=false
 
 ### To add a new allowed origin
 
-You need to update the following section in `main.rs`:
-
-```rust
-static ALLOWED_ORIGINS: Lazy<[&str; N]> = Lazy::new(|| [
-    "http://localhost:5173",
-    "http://localhost:3000",
-    "http://your-new-origin.com", // <-- add here
-]);
+Edit `ALLOWED_ORIGINS` in the `.env` file, separating multiple values with commas:
+```env
+ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
 ```
 
 Both changes are required for proper CORS behavior when `ENABLE_CORS=true`.
