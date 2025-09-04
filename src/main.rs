@@ -14,11 +14,6 @@ use tokio::task;
 
 mod templates;
 
-// Allowed origins - more permissive for production
-static ALLOWED_ORIGINS: Lazy<[&str; 2]> = Lazy::new(|| [
-    "http://localhost:5173",
-    "http://localhost:3000"
-]);
 
 // Reqwest client pool
 static CLIENT: Lazy<Client> = Lazy::new(|| {
@@ -35,6 +30,16 @@ static ENABLE_CORS: Lazy<bool> = Lazy::new(|| {
     std::env::var("ENABLE_CORS")
         .map(|v| v == "true" || v == "1")
         .unwrap_or(false)
+});
+
+static ALLOWED_ORIGINS: Lazy<Vec<String>> = Lazy::new(|| {
+    match std::env::var("ALLOWED_ORIGINS") {
+        Ok(origins) => origins
+            .split(',')
+            .map(|origin| origin.trim().to_string())
+            .collect(),
+        Err(_) => vec!["http://localhost:5173".to_string(), "http://localhost:3000".to_string()],
+    }
 });
 
 fn validate_url(url: &str) -> Result<String, HttpResponse> {
@@ -56,7 +61,7 @@ fn get_valid_origin(req: &HttpRequest) -> Option<String> {
 
     if let Some(origin) = req.headers().get(header::ORIGIN) {
         if let Ok(origin_str) = origin.to_str() {
-            if ALLOWED_ORIGINS.contains(&origin_str) {
+            if ALLOWED_ORIGINS.iter().any(|allowed| allowed == origin_str) {
                 return Some(origin_str.to_string());
             }
         }
